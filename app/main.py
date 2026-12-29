@@ -27,7 +27,7 @@ app = FastAPI(
     version="0.1.0",
     description="Summarises visit notes for a clinician only when the clinician is on the patient's care team. "
                 "Identity comes from a verified token; every access is audited; sessions expire after 15 minutes "
-                "idle. Synthetic data only. PRD: PRD-CH08-CLINICIAN-SCOPED-ASSISTANT.",
+                "idle. Synthetic data only.",
 )
 
 

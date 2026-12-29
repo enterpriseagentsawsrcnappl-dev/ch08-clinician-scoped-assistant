@@ -5,9 +5,52 @@ signed-in clinician is on that patient's care team. The clinician's identity com
 the prompt; the agent's role is frozen and built from the store's team membership; every attempt, allowed or
 denied, is written to the audit log; idle sessions expire after 15 minutes.
 
-PRD: [PRD-CH08-CLINICIAN-SCOPED-ASSISTANT](../../../PRDs/PRD-CH08-CLINICIAN-SCOPED-ASSISTANT.md)
-
 All patients and notes are synthetic. The design assumes HIPAA controls; a compliance review is required before any real data.
+
+## Architecture and flow diagrams
+
+Full diagrams, each with a short description, are in `docs/`: [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), [MCP and agent invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  API["REST API app/main.py"] --> Verify["verify_token and touch_session app/tools.py"]
+  API --> Agent["SummaryAgent app/agent.py"]
+  MCP["MCP server app/mcp_server.py"] --> Agent
+  Agent --> Store["app/store.py Store"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as Clinician
+  participant API as app/main.py
+  participant A as SummaryAgent
+  C->>API: POST /v1/patients/{id}/visit-summary with Bearer token
+  API->>A: summarise(identity, patient_id, purpose, at)
+  A-->>API: summarised, denied or failed
+  API-->>C: SummaryOut or error
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> CheckAccess
+  CheckAccess --> ReadNotes: on care team
+  CheckAccess --> Denied: not on care team
+  ReadNotes --> Summarise
+  Summarise --> Allowed
+  Allowed --> [*]
+  Denied --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as MCP host
+  participant MCP as app/mcp_server.py
+  participant A as SummaryAgent
+  H->>MCP: visit.summary(token, patient_id)
+  MCP->>A: summarise after verify_token
+  A-->>MCP: status, summary and trace
+  MCP-->>H: result
+```
 
 ## Architecture
 
@@ -75,7 +118,7 @@ Acceptance criteria turned into tests:
   `test_role_is_frozen_and_scoped_to_the_clinicians_team`, `test_tampered_token_is_rejected`.
 - Every access appears in the audit log: `test_every_access_attempt_appears_in_the_audit_log`.
 - Summary accuracy of at least 90%: `test_summary_keeps_the_complaint_assessment_and_plan_for_at_least_90_percent_of_30_visits`.
-  **Caveat:** this is a proxy (each visit's three facts appear in the summary). It is not the clinician review the PRD asks for.
+  **Caveat:** this is a proxy (each visit's three facts appear in the summary). It is not a clinician review.
 - Sessions expire after 15 minutes idle: `test_session_expires_after_fifteen_minutes_idle`.
 
 Other safety rules as tests: unknown patient and inactive clinician denied; wrong purpose denied; contact details masked

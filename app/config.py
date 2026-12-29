@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     token_secret: str = "local-dev-only-not-a-credential"   # verifies local demo tokens; a Cognito JWKS replaces it
     token_issuer: str = "local-dev"
     dev_tokens_enabled: bool = False         # True only for local demo: issues test tokens at /v1/dev/tokens
-    session_idle_minutes: int = 15           # PRD: agent sessions expire after 15 minutes of inactivity
+    session_idle_minutes: int = 15           # Requirement: agent sessions expire after 15 minutes of inactivity
 
 
 @lru_cache

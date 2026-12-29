@@ -24,7 +24,7 @@ def test_care_team_member_gets_a_summary(store):
 
 
 def test_clinician_outside_the_care_team_gets_no_note_content_in_any_test(store):
-    # PRD acceptance: no note content for anyone outside the care team, in 100% of tests.
+    # Acceptance: no note content for anyone outside the care team, in 100% of tests.
     for clinician in CLINICIANS:
         for patient in PATIENTS:
             if clinician["teams"] and patient["care_team"] in clinician["teams"]:
@@ -55,7 +55,7 @@ def test_every_access_attempt_appears_in_the_audit_log(store):
 
 
 def test_summary_keeps_the_complaint_assessment_and_plan_for_at_least_90_percent_of_30_visits(store):
-    # PRD acceptance: summary accuracy at least 90%. Proxy: each visit's three facts appear in the summary.
+    # Acceptance: summary accuracy at least 90%. Proxy: each visit's three facts appear in the summary.
     # A clinician review of real summaries is not done here (see README).
     visits = generated_visits(30)
     for i, visit in enumerate(visits):
