@@ -1,0 +1,25 @@
+# Local stack: the API plus PostgreSQL 16 with pgvector (local-only demo password).
+# Run: docker compose up --build   then open http://localhost:19008/docs
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: clinic-local
+      POSTGRES_DB: clinic
+    ports: ["25008:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinic -d clinic"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      CLINIC_DATABASE_URL: postgresql://clinic:clinic-local@postgres:5432/clinic
+      CLINIC_MODEL_PROVIDER: offline
+      CLINIC_DEV_TOKENS_ENABLED: "true"   # local demo only: issues test tokens at /v1/dev/tokens
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["19008:8000"]
